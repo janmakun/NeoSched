@@ -1,0 +1,196 @@
+﻿@{
+    ViewData["Title"] = "Appointment Details";
+    ViewData["ActivePage"] = "Home";
+}
+<style>
+    .timeslot.slot-disabled {
+        background: #f1f5f9 !important;
+        border-color: #e2e8f0 !important;
+        color: #c0c8d0 !important;
+        cursor: not-allowed !important;
+        opacity: 0.6;
+        text-decoration: line-through;
+    }
+</style>
+
+<div class="appointment-page">
+
+    <h1 class="page-title">Make An Appointment</h1>
+
+    <!-- STEPPER - Step 3 active -->
+    <div class="stepper">
+        <div class="step done">
+            <div class="step-circle">&#10003;</div>
+            <div class="step-label">Welcome</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step done">
+            <div class="step-circle">&#10003;</div>
+            <div class="step-label">Personal Details</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step active">
+            <div class="step-circle">A</div>
+            <div class="step-label">Appointment Details</div>
+        </div>
+    </div>
+
+    <!-- FORM PANEL -->
+    <div class="panel">
+        <div class="panel-inner white">
+
+            <p class="required-note"><em>"*" indicates required fields</em></p>
+
+            <form asp-action="BookAppointment" asp-controller="Appointment" method="post">
+
+                <!-- Hidden fields from previous steps -->
+                <input type="hidden" name="patientType" value="@ViewBag.PatientType" />
+                <input type="hidden" name="firstName" value="@ViewBag.FirstName" />
+                <input type="hidden" name="lastName" value="@ViewBag.LastName" />
+                <input type="hidden" name="email" value="@ViewBag.Email" />
+                <input type="hidden" name="phone" value="@ViewBag.Phone" />
+                <input type="hidden" name="dob" value="@ViewBag.Dob" />
+
+                <!-- Hidden field updated by JS -->
+                <input type="hidden" name="apptDate" id="apptDateHidden" />
+                <input type="hidden" name="apptTime" id="apptTimeHidden" />
+
+                <!-- APPOINTMENT SECTION -->
+                <div class="appt-section">
+                    <h3 class="appt-section-title">Appointment</h3>
+                    <hr class="appt-divider" />
+
+                    <!-- Procedure / Services dropdown -->
+                    <div class="form-group">
+                        <label class="form-label">Procedure/Services <span class="required-star">*</span></label>
+                        <select class="form-input appt-select" name="reason" id="apptReason" required>
+                            <option value="" disabled selected>-- Select a service --</option>
+                            <option value="Teeth Whitening">Teeth Whitening</option>
+                            <option value="Braces">Braces</option>
+                            <option value="Oral Prophylaxis (Cleaning)">Oral Prophylaxis (Cleaning)</option>
+                            <option value="Tooth Restorations">Tooth Restorations</option>
+                            <option value="Removable Dentures">Removable Dentures</option>
+                            <option value="Fixed Dentures (Crowns and Bridges)">Fixed Dentures (Crowns and Bridges)</option>
+                            <option value="Root Canal Treatment">Root Canal Treatment</option>
+                            <option value="Digital Periapical Xray">Digital Periapical Xray</option>
+                            <option value="Tooth Extraction (Bunot)">Tooth Extraction (Bunot)</option>
+                            <option value="Removable of Impacted Teeth">Removable of Impacted Teeth</option>
+                            <option value="General Check-Up">General Check-Up</option>
+                        </select>
+                    </div>
+                    @if (ViewBag.SlotError != null)
+                    {
+                        <div style="background:#fee2e2; color:#b91c1c; border-radius:12px;
+                            padding:14px 18px; font-size:15px; font-weight:700;
+                            margin-bottom:20px;">
+                            ⚠ @ViewBag.SlotError
+                        </div>
+                    }
+                    <!-- Appointment Date & Time -->
+                    <div class="form-group">
+                        <label class="form-label">Appointment Date &amp; Time <span class="required-star">*</span></label>
+
+                        <!-- CALENDAR + TIME PICKER -->
+                        <div class="calendar-timepicker">
+
+                            <!-- LEFT: Calendar -->
+                            <div class="calendar-box">
+
+                                <!-- Month navigation -->
+                                <div class="cal-header">
+                                    <button type="button" class="cal-nav" onclick="changeMonth(-1)">&#8249;</button>
+                                    <span class="cal-month-year" id="calMonthYear"></span>
+                                    <button type="button" class="cal-nav" onclick="changeMonth(1)">&#8250;</button>
+                                </div>
+
+                                <!-- Selected date display -->
+                                <div class="cal-selected-date" id="calSelectedDate">
+                                    &#128197; Select a date
+                                </div>
+
+                                <!-- Day headers -->
+                                <div class="cal-grid">
+                                    <div class="cal-day-header">S</div>
+                                    <div class="cal-day-header">M</div>
+                                    <div class="cal-day-header">T</div>
+                                    <div class="cal-day-header">W</div>
+                                    <div class="cal-day-header">TH</div>
+                                    <div class="cal-day-header">F</div>
+                                    <div class="cal-day-header">SA</div>
+                                </div>
+
+                                <!-- Calendar days (filled by JS) -->
+                                <div class="cal-grid" id="calDays"></div>
+
+                            </div>
+
+                            <!-- RIGHT: Time slots -->
+                            <div class="timeslot-box">
+                                <h4 class="timeslot-title">Preferred Time</h4>
+                                <div class="timeslot-grid" id="timeSlots">
+
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '9:30 AM')">9:30 AM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '10:00 AM')">10:00 AM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '10:30 AM')">10:30 AM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '11:00 AM')">11:00 AM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '11:30 AM')">11:30 AM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '1:00 PM')">1:00 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '1:30 PM')">1:30 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '2:00 PM')">2:00 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '2:30 PM')">2:30 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '3:00 PM')">3:00 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '3:00 PM')">3:00 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '4:00 PM')">4:00 PM</button>
+                                    <button type="button" class="timeslot" onclick="selectTime(this, '4:30 PM')">4:30 PM</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="btn-row-split">
+                    <a href="/Appointment/PersonalDetails?patientType=@ViewBag.PatientType" class="btn-back">&#8592; Back</a>
+                    <button type="button" class="btn-book" onclick="validateAndSubmit()">Book Appointment &#10003;</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- Validation Modal -->
+<div class="modal fade" id="validationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none;">
+            <div class="modal-body text-center" style="padding: 40px 30px;">
+                <div style="width: 70px; height: 70px; border-radius: 50%; background: #fef3c7;
+                    display: flex; align-items: center; justify-content: center;
+                    margin: 0 auto 20px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                         stroke="#d97706" stroke-width="2.5">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                </div>
+                <h5 style="font-size: 22px; font-weight: 800; color: #1a1a2e; margin-bottom: 10px;">
+                    Incomplete Details
+                </h5>
+                <p id="validationMessage" style="font-size: 16px; color: #6b7280; margin-bottom: 28px;">
+                    Please select a date and time.
+                </p>
+                <button type="button" class="btn-continue" data-bs-dismiss="modal">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/appointment.js"></script>
+    <script src="~/js/calendar.js"></script>
+}

@@ -1,0 +1,279 @@
+﻿/* ================================================
+   LANDING PAGE - Landing.css
+   ================================================ */
+
+main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+}
+
+/* ================================================
+   HERO SECTION
+   ================================================ */
+.container1 {
+    width: 100%;
+    height: 80vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #1a2a4a;
+}
+
+    .container1::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("/css/clinicPic.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.7;
+        z-index: 0;
+    }
+
+.container1-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    text-align: center;
+    padding: 0 20px;
+}
+
+    .container1-item h1 {
+        color: white;
+        font-family: 'Hedvig Letters Serif', serif;
+        font-size: 56px;
+        font-weight: bold;
+        text-shadow: 2px 2px 12px rgba(0,0,0,0.9);
+        margin: 0;
+        line-height: 1.2;
+    }
+
+.book-btn {
+    display: inline-block;
+    border-radius: 25px;
+    padding: 14px 36px;
+    font-family: 'Hanuman', serif;
+    font-size: 18px;
+    font-weight: bold;
+    background: white;
+    color: #284676;
+    text-decoration: none;
+    border: 2px solid white;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+    .book-btn:hover {
+        background: #284676;
+        color: white;
+        text-decoration: none;
+    }
+
+/* ================================================
+   MAP + LOCATION SECTION — MUCH BIGGER
+   ================================================ */
+.container2 {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    padding: 80px 80px;
+    gap: 0;
+    background-color: #c8d8e8;
+}
+
+    .container2::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("/css/clinicPic.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0.3;
+        z-index: 0;
+    }
+
+.map,
+.container2-item {
+    position: relative;
+    z-index: 1;
+}
+
+/* Map — much bigger */
+.map {
+    width: 50%;
+    height: 700px;
+    border-radius: 28px;
+    box-shadow: 12px 12px 30px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+    background: #e0e0e0;
+}
+
+.container2-item {
+    flex: 1;
+    padding-left: 100px;
+}
+
+    /* Location title — much bigger */
+    .container2-item h1 {
+        font-family: 'Hedvig Letters Serif', serif;
+        font-size: 130px;
+        font-weight: bold;
+        color: #284676;
+        text-shadow: 4px 4px 12px rgba(0,0,0,0.4);
+        -webkit-text-stroke: 2px #000;
+        margin-bottom: 30px;
+        line-height: 1;
+    }
+
+    /* Location address — bigger */
+    .container2-item h3 {
+        font-family: 'Inria Sans', sans-serif;
+        font-weight: bold;
+        font-size: 26px;
+        color: #1a1a2e;
+        line-height: 2.2;
+        margin: 0;
+    }
+
+/* ================================================
+   WELCOME SECTION — MUCH BIGGER
+   ================================================ */
+.container3 {
+    width: 100%;
+    background-color: #f0f4f8;
+    display: flex;
+    align-items: center;
+    gap: 80px;
+    padding: 100px 80px;
+}
+
+.container3-text {
+    flex: 1;
+}
+
+/* Welcome title — much bigger */
+.welcome-title {
+    font-family: 'Hedvig Letters Serif', serif;
+    font-size: 64px;
+    font-weight: bold;
+    color: #284676;
+    margin-bottom: 24px;
+    line-height: 1.2;
+}
+
+/* Welcome subtitle — bigger */
+.welcome-sub {
+    font-family: 'Inria Sans', sans-serif;
+    font-size: 26px;
+    font-weight: bold;
+    color: #1a1a2e;
+    margin-bottom: 24px;
+    line-height: 1.7;
+}
+
+/* Welcome body — bigger */
+.welcome-body {
+    font-family: 'Inria Sans', sans-serif;
+    font-size: 20px;
+    color: #374151;
+    line-height: 2;
+    margin: 0;
+}
+
+.container3-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+/* Team image — much bigger */
+.team-img {
+    width: 100%;
+    max-width: 600px;
+    height: 700px;
+    border-radius: 24px;
+    box-shadow: 10px 10px 28px rgba(0,0,0,0.25);
+    object-fit: cover;
+    object-position: top;
+}
+
+/* ================================================
+   RESPONSIVE
+   ================================================ */
+@media only screen and (max-width: 768px) {
+    .container1 {
+        height: 60vh;
+    }
+
+    .container1-item h1 {
+        font-size: 32px;
+    }
+
+    .book-btn {
+        font-size: 15px;
+        padding: 12px 24px;
+    }
+
+    .container2 {
+        flex-direction: column;
+        padding: 40px 20px;
+    }
+
+    .map {
+        width: 100%;
+        height: 380px;
+    }
+
+    .container2-item {
+        padding-left: 0;
+        padding-top: 30px;
+    }
+
+        .container2-item h1 {
+            font-size: 70px;
+        }
+
+        .container2-item h3 {
+            font-size: 18px;
+        }
+
+    .container3 {
+        flex-direction: column;
+        padding: 50px 20px;
+        gap: 40px;
+    }
+
+    .welcome-title {
+        font-size: 40px;
+    }
+
+    .welcome-sub {
+        font-size: 18px;
+    }
+
+    .welcome-body {
+        font-size: 15px;
+    }
+
+    .team-img {
+        max-width: 100%;
+        height: 400px;
+    }
+}

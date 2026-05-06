@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Make An Appointment";
+    ViewData["ActivePage"] = "Home";
+}
+
+<div class="appointment-page">
+
+    <h1 class="page-title">Make An Appointment</h1>
+
+    <!-- ===== STEPPER ===== -->
+    <div class="stepper">
+        <div class="step active" id="step-w">
+            <div class="step-circle" id="circle-w">W</div>
+            <div class="step-label" id="label-w">Welcome</div>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step" id="step-p">
+            <div class="step-circle" id="circle-p">P</div>
+            <div class="step-label" id="label-p">Personal Details</div>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step" id="step-a">
+            <div class="step-circle" id="circle-a">A</div>
+            <div class="step-label" id="label-a">Appointment Details</div>
+        </div>
+    </div>
+
+    <!-- ===== PANEL 1: WELCOME ===== -->
+    <div class="panel" id="panel-1">
+        <div class="panel-inner sky">
+            <div class="patient-cards">
+
+                <!-- Existing Patient -->
+                <div class="patient-card" id="card-existing" onclick="selectType('existing')">
+                    <div class="card-icon-wrap">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="white" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="12" cy="7" r="4" stroke="white" stroke-width="2" />
+                            <polyline points="16 11 18 13 22 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <div class="card-title">Existing Patient</div>
+                    <div class="card-sub">I have visited this clinic before</div>
+                </div>
+
+                <!-- New Patient -->
+                <div class="patient-card" id="card-new" onclick="selectType('new')">
+                    <div class="card-icon-wrap">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="white" stroke-width="2" stroke-linecap="round" />
+                            <circle cx="12" cy="7" r="4" stroke="white" stroke-width="2" />
+                            <line x1="19" y1="8" x2="23" y2="8" stroke="white" stroke-width="2" stroke-linecap="round" />
+                            <line x1="21" y1="6" x2="21" y2="10" stroke="white" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="card-title">New Patient</div>
+                    <div class="card-sub">First time visiting this clinic</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Continue button — calls handleContinue() in appointment.js -->
+        <div class="btn-row">
+            <a id="continueBtn" href="#" class="btn-continue" onclick="handleContinue(event)">
+                Continue
+            </a>
+        </div>
+    </div>
+
+</div>
+
+
+
+
+<!-- Bootstrap Modal -->
+<div class="modal fade" id="selectPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none;">
+            <div class="modal-body text-center" style="padding: 40px 30px;">
+                <div style="width: 70px; height: 70px; border-radius: 50%; background: #fef3c7;
+                    display: flex; align-items: center; justify-content: center;
+                    margin: 0 auto 20px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                         stroke="#d97706" stroke-width="2.5">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                </div>
+                <h5 style="font-size: 22px; font-weight: 800; color: #1a1a2e; margin-bottom: 10px;">
+                    Select Patient Type
+                </h5>
+                <p style="font-size: 16px; color: #6b7280; margin-bottom: 28px;">
+                    Please select <strong>Existing Patient</strong> or
+                    <strong>New Patient</strong> before continuing.
+                </p>
+                <button type="button" class="btn-continue"
+                        data-bs-dismiss="modal">
+                    OK!
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/appointment.js"></script>
+}

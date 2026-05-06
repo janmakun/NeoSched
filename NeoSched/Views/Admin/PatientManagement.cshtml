@@ -1,0 +1,468 @@
+﻿    @{
+        ViewData["Title"] = "Patient Management";
+        ViewData["ActiveMenu"] = "PatientManagement";
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+
+    <div class="page-header">
+        <h1 class="page-title-admin">Patient Management</h1>
+        <button class="btn-add" onclick="openPanel('add')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Patient
+        </button>
+    </div>
+
+    <div class="table-controls" style="flex-wrap:wrap; gap:10px;">
+    <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" id="searchInput" class="search-input"
+               placeholder="Search patient name..." onkeyup="applySearch()" />
+    </div>
+    <select id="statusFilter" class="filter-select" onchange="applySearch()"
+            style="padding:8px 12px; border-radius:8px; border:1.5px solid #e2e8f0;
+                   font-size:.85rem; color:#374151; background:#fff; cursor:pointer;">
+        <option value="all">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+    </select>
+
+    <!-- Sort buttons -->
+    <div style="display:flex; gap:6px; align-items:center;">
+        <span style="font-size:.8rem; color:#6b7280; font-weight:600;">Sort:</span>
+        <button id="sort-alpha" class="sort-btn" onclick="setSort('alpha')"
+                title="Sort alphabetically">
+            A–Z
+        </button>
+        <button id="sort-lastAppt" class="sort-btn" onclick="setSort('lastAppt')"
+                title="Sort by last appointment (newest first)">
+            Last Appt
+        </button>
+        <button id="sort-active" class="sort-btn" onclick="setSort('active')"
+                title="Active patients first">
+            Status
+        </button>
+    </div>
+</div>
+    <!-- PATIENT TABLE -->
+    <div class="table-wrap">
+        <table class="admin-table" id="patientTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Last Appointment</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="patientTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination-row">
+        <span class="pagination-info" id="paginationInfo">Loading...</span>
+        <div class="pagination-btns" id="patientPaginationBtns"></div>
+    </div>
+
+    <!-- OVERLAY -->
+    <div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+    <!-- ADD / EDIT PATIENT SLIDE-IN PANEL -->
+    <div class="slide-panel" id="slidePanel">
+        <div class="slide-panel-header">
+            <div>
+                <div class="slide-panel-title" id="panelTitle">Add New Patient</div>
+                <div class="slide-panel-sub" id="panelSub">Fill in the patient details below</div>
+            </div>
+            <button class="slide-close" onclick="closePanel()">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="slide-panel-body">
+            <form id="addPatientForm" novalidate>
+                <input type="hidden" id="patientId" />
+
+                <div class="panel-form-row">
+                    <div class="panel-form-group">
+                        <label class="panel-label">First Name <span class="req">*</span></label>
+                        <input type="text" class="panel-input" id="firstName" placeholder="e.g. Juan" />
+                        <span class="field-error" id="err-firstName"></span>
+                    </div>
+                    <div class="panel-form-group">
+                        <label class="panel-label">Last Name <span class="req">*</span></label>
+                        <input type="text" class="panel-input" id="lastName" placeholder="e.g. dela Cruz" />
+                        <span class="field-error" id="err-lastName"></span>
+                    </div>
+                </div>
+
+                <div class="panel-form-row">
+                    <div class="panel-form-group">
+                        <label class="panel-label">Date of Birth <span class="req">*</span></label>
+                        <div class="date-input-wrap">
+                            <input type="date" class="panel-input date-clickable" id="dob"
+                                   onchange="calcAge()"
+                                   onclick="this.showPicker ? this.showPicker() : this.click()" />
+                            <svg class="date-icon" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                                 stroke="#2d6be4" stroke-width="2"
+                                 onclick="document.getElementById('dob').showPicker ? document.getElementById('dob').showPicker() : document.getElementById('dob').click()">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg>
+                        </div>
+                        <span class="field-error" id="err-dob"></span>
+                    </div>
+                    <div class="panel-form-group">
+                        <label class="panel-label">Age</label>
+                        <input type="number" class="panel-input" id="age" placeholder="Auto-calculated"
+                               readonly style="background:#f8fafc; color:#6b7280;" />
+                    </div>
+                </div>
+
+                <div class="panel-form-group">
+                    <label class="panel-label">Gender <span class="req">*</span></label>
+                    <select class="panel-input" id="gender">
+                        <option value="">-- Select Gender --</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                    <span class="field-error" id="err-gender"></span>
+                </div>
+
+                <div class="panel-form-group">
+                    <label class="panel-label">Email Address <span class="req">*</span></label>
+                    <input type="email" class="panel-input" id="email" placeholder="e.g. juan@@email.com" />
+                    <span class="field-error" id="err-email"></span>
+                </div>
+
+                <div class="panel-form-group">
+                    <label class="panel-label">Phone Number <span class="req">*</span></label>
+                    <input type="tel" class="panel-input" id="phone" placeholder="09XX XXX XXXX"
+                           maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+                    <span class="field-error" id="err-phone"></span>
+                </div>
+
+                <div class="panel-form-group">
+                    <label class="panel-label">Address <span class="req">*</span></label>
+                    <input type="text" class="panel-input" id="address"
+                           placeholder="e.g. San Vicente, Apalit, Pampanga" />
+                    <span class="field-error" id="err-address"></span>
+                </div>
+
+                <div class="panel-btn-row">
+                    <button type="button" class="panel-btn-cancel" onclick="closePanel()">Cancel</button>
+                    <button type="button" class="panel-btn-save" id="saveBtn" onclick="savePatient()">Save Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PATIENT DETAIL MODAL -->
+    <div class="modal-overlay" id="patientModal" style="display:none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-patient-info">
+                    <div class="modal-avatar" id="modalAvatar">JC</div>
+                    <div>
+                        <div class="modal-patient-name" id="modalName"></div>
+                        <span id="modalBadge"></span>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:center;">
+                    <button class="btn-print-modal" id="printBtn" onclick="printPatientRecord()" title="Print patient record">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 6 2 18 2 18 9" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                        </svg>
+                        Print
+                    </button>
+                    <button class="modal-close" onclick="closeModal()">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body-content">
+                <div class="modal-section">
+                    <h4 class="modal-section-title">Personal Information</h4>
+                    <div class="info-grid">
+                        <div class="info-row"><span class="info-key">Email</span><span class="info-val" id="modalEmail">-</span></div>
+                        <div class="info-row"><span class="info-key">Phone</span><span class="info-val" id="modalPhone">-</span></div>
+                        <div class="info-row"><span class="info-key">Birth Date</span><span class="info-val" id="modalDob">-</span></div>
+                        <div class="info-row"><span class="info-key">Age</span><span class="info-val" id="modalAge">-</span></div>
+                        <div class="info-row"><span class="info-key">Gender</span><span class="info-val" id="modalGender">-</span></div>
+                        <div class="info-row"><span class="info-key">Address</span><span class="info-val" id="modalAddress">-</span></div>
+                        <div class="info-row"><span class="info-key">Registered</span><span class="info-val" id="modalRegistered">-</span></div>
+                    </div>
+                </div>
+                <div class="modal-section">
+                    <h4 class="modal-section-title">Appointment History</h4>
+                    <table class="history-table">
+                        <thead>
+                            <tr><th>Date</th><th>Service</th><th>Time</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="modalHistory"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRM MODAL -->
+<!-- TOGGLE STATUS MODAL -->
+<div class="modal-overlay" id="toggleModal" style="display:none;">
+    <div class="modal-box" style="max-width:420px;">
+        <div class="modal-header" id="toggleModalHeader">
+            <div style="font-size:1.1rem;font-weight:700;color:#fff;" id="toggleModalTitle">Deactivate Patient</div>
+            <button class="modal-close" onclick="closeToggleModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div style="padding:28px 24px;">
+            <p style="margin:0 0 8px;color:#374151;font-size:.97rem;" id="toggleModalMsg">
+                Are you sure you want to deactivate <strong id="togglePatientName"></strong>?
+            </p>
+            <p style="margin:0 0 24px;color:#6b7280;font-size:.88rem;" id="toggleModalSub">
+                The patient will be marked as inactive but their data will be preserved.
+            </p>
+            <div style="display:flex;gap:12px;justify-content:flex-end;">
+                <button class="panel-btn-cancel" onclick="closeToggleModal()">Cancel</button>
+                <button class="panel-btn-save" id="toggleConfirmBtn" onclick="confirmToggle()">Deactivate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Replace the two duplicate toast divs with this single one -->
+<div id="patientToast" class="toast" style="display:none;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="patientToastMsg">Done!</span>
+</div>
+    <style>
+        .btn-print-modal {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            background: #fff;
+            color: #2d6be4;
+            border: 1.5px solid #2d6be4;
+            border-radius: 7px;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+        }
+
+            .btn-print-modal:hover {
+                background: #2d6be4;
+                color: #fff;
+            }
+
+            .btn-print-modal:disabled {
+                opacity: .6;
+                cursor: not-allowed;
+            }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-view {
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: .82rem;
+            font-weight: 600;
+            background: #eef2ff;
+            color: #2d6be4;
+        }
+
+        .btn-edit {
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: .82rem;
+            font-weight: 600;
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .btn-delete {
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: .82rem;
+            font-weight: 600;
+            background: #fff1f1;
+            color: #e24b4a;
+        }
+
+        .btn-view:hover {
+            background: #2d6be4;
+            color: #fff;
+        }
+
+        .btn-edit:hover {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .btn-delete:hover {
+            background: #e24b4a;
+            color: #fff;
+        }
+
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 18px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .9rem;
+            font-weight: 600;
+            color: #fff;
+            z-index: 9999;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+            animation: fadeIn .3s ease;
+        }
+
+        .toast-success {
+            background: #16a34a;
+        }
+
+        .toast-error {
+            background: #e24b4a;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+    .btn-toggle-deactivate {
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: .82rem;
+        font-weight: 600;
+        background: #fff7ed;
+        color: #d97706;
+    }
+
+    .btn-toggle-activate {
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: .82rem;
+        font-weight: 600;
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+
+    .btn-toggle-deactivate:hover {
+        background: #d97706;
+        color: #fff;
+    }
+
+    .btn-toggle-activate:hover {
+        background: #16a34a;
+        color: #fff;
+    }
+
+    .badge-active {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .badge-inactive {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+        background: #fef9c3;
+        color: #a16207;
+    }
+
+    .filter-select {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1.5px solid #e2e8f0;
+        font-size: .85rem;
+        color: #374151;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    .sort-btn {
+        padding: 6px 12px;
+        border-radius: 7px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
+        color: #6b7280;
+        font-size: .8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .15s;
+    }
+
+        .sort-btn:hover {
+            border-color: #2d6be4;
+            color: #2d6be4;
+        }
+
+    .sort-btn-active {
+        background: #2d6be4 !important;
+        border-color: #2d6be4 !important;
+        color: #fff !important;
+    }
+    </style>
+
+    <script src="~/js/PatientManagement.js?v=4"></script>

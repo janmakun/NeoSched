@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - NeoSched</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: #eef4fb;
+            color: #1c2b3a;
+        }
+
+        /* WRAPPER */
+        .wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 50px 60px;
+        }
+
+        /* INTRO HEADING */
+        .intro-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.6rem;
+            font-weight: 700;
+            color: #1c2b3a;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        /* BODY TEXT */
+        .intro-para {
+            font-size: 1.15rem;
+            color: #3a4a5a;
+            line-height: 1.85;
+            margin-bottom: 50px;
+        }
+
+        /* CARD CONTAINER */
+        .block-card {
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 40px;
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+            .block-card.reverse {
+                flex-direction: row-reverse;
+            }
+
+        /* IMAGE */
+        .block-img {
+            width: 380px;
+            min-width: 280px;
+            max-height: 420px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+            .block-img img {
+                width: 100%;
+                height: 100%;
+                display: block;
+                border-radius: 10px;
+                object-fit: cover;
+                object-position: center center;
+            }
+
+            /* vision image — show bottom (chair, not ceiling) */
+            .block-img.vision img {
+                object-position: center bottom;
+            }
+
+        /* BLOCK TEXT */
+        .block-text {
+            font-size: 1.15rem;
+            color: #3a4a5a;
+            line-height: 1.85;
+            padding-top: 4px;
+        }
+
+            .block-text strong {
+                font-family: 'Source Sans 3', sans-serif;
+                font-weight: 700;
+                color: #1c2b3a;
+            }
+
+        /* DIVIDER */
+        hr.divider {
+            border: none;
+            border-top: 1px solid #ccd9ea;
+            margin: 0 0 40px;
+        }
+
+        /* RESPONSIVE */
+        media (max-width: 680px) {
+            .wrapper
+
+        {
+            padding: 30px 20px;
+        }
+
+        .intro-heading {
+            font-size: 2rem;
+        }
+
+        .block-card,
+        .block-card.reverse {
+            flex-direction: column;
+        }
+
+        .block-img {
+            width: 100%;
+            min-width: unset;
+        }
+
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+
+        <!-- INTRO -->
+        <h2 class="intro-heading">Welcome to NeoSched<br>Dental Clinic!</h2>
+        <p class="intro-para">
+            We are dedicated to providing exceptional dental care in a warm, welcoming environment.
+            Our team of experienced and compassionate professionals is committed to enhancing the oral
+            health and well-being of each patient who walks through our doors. Our state-of-the-art
+            facility is equipped with the latest technology and techniques, ensuring that you receive
+            the most advanced and comfortable dental treatments available. From routine check-ups and
+            cleanings to complex restorative and cosmetic procedures, we offer a comprehensive range
+            of services to cater to the diverse needs of our valued clients. We believe in fostering
+            long-lasting relationships with our patients, built on trust, respect, and open communication.
+            Our primary goal is to empower you with the knowledge and resources necessary to maintain
+            optimal oral health and achieve the beautiful, confident smile you deserve.
+        </p>
+
+        <hr class="divider">
+
+        <!-- MISSION -->
+        <div class="block-card">
+            <div class="block-img">
+                <img src="/images/aboutus/docdental.jpg" alt="Our Mission">
+            </div>
+            <div class="block-text">
+                <p>
+                    <strong>Our mission</strong> is to offer to our patients the finest dental care
+                    and provide exceptional, prompt customer service. We will work together with our
+                    patients to improve oral health, speech, chewing ability, and quality of life.
+                </p>
+                <br>
+                <p>
+                    We will rely on proven diagnostic technology, effective treatment protocols, and
+                    high-quality dental materials that will allow our patients to enjoy safe, long-lasting
+                    and incredibly comfortable dental care. We passionately believe that practice as a
+                    concept is a collaboration of our patients and staff.
+                </p>
+            </div>
+        </div>
+
+        <!-- VISION -->
+        <div class="block-card reverse">
+            <div class="block-img vision">
+                <img src="/images/aboutus/clinicpic.jpg" alt="Our Vision">
+            </div>
+            <div class="block-text">
+                <p>
+                    <strong>Our vision</strong> is to create a dental practice that reflects quality
+                    and a caring attitude towards our patients and to have harmony amongst our team
+                    and environment. We strongly believe in treating all our patients as we would
+                    treat our loved ones.
+                </p>
+                <br>
+                <p>
+                    We will maintain a modern, safe care environment wherein general dentists and
+                    specialists will practice as a team to produce an advanced, evidence-based dental
+                    care that our patients will receive.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

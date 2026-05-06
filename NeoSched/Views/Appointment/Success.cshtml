@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Appointment Booked";
+    ViewData["ActivePage"] = "Home";
+}
+
+<div class="appointment-page">
+
+    <h1 class="page-title">Make An Appointment</h1>
+
+    <!-- STEPPER - All done -->
+    <div class="stepper">
+        <div class="step done">
+            <div class="step-circle">&#10003;</div>
+            <div class="step-label">Welcome</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step done">
+            <div class="step-circle">&#10003;</div>
+            <div class="step-label">Personal Details</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step done">
+            <div class="step-circle">&#10003;</div>
+            <div class="step-label">Appointment Details</div>
+        </div>
+    </div>
+
+    <!-- SUCCESS PANEL -->
+    <div class="panel">
+        <div class="panel-inner white" style="text-align: center; padding: 60px 24px;">
+
+            <div class="success-circle">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none"
+                     stroke="#16a34a" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+            </div>
+
+            <h2 class="success-title">Appointment Booked!</h2>
+
+            <p class="success-sub">
+                Thank you, <strong>@TempData["PatientName"]</strong>!
+                Your appointment is set for
+                <strong>
+                    @{
+                        var rawDate = TempData["ApptDate"]?.ToString();
+                        if (!string.IsNullOrEmpty(rawDate) && DateTime.TryParse(rawDate, out DateTime parsedDate))
+                        {
+                            @parsedDate.ToString("dd/MM/yyyy")
+                        }
+                        else
+                        {
+                            @rawDate
+                        }
+                    }
+                </strong>
+                at <strong>@TempData["ApptTime"]</strong>.
+
+            </p>
+
+            <a href="/" class="btn-continue" style="margin-top: 32px; display: inline-flex;">
+                Go to Home
+            </a>
+
+        </div>
+    </div>
+
+</div>

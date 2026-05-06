@@ -1,0 +1,435 @@
+﻿@{
+    ViewData["Title"] = "Appointment Management";
+    ViewData["ActiveMenu"] = "AppointmentManagement";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1 class="page-title-admin">Appointment Management</h1>
+    <button class="btn-add" onclick="openAddPanel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        Add Appointment
+    </button>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="summary-cards">
+    <div class="summary-card">
+        <div class="summary-icon" style="background:#e0e8f4;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e3a6e" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+        </div>
+        <div>
+            <div class="summary-number" id="totalCount">0</div>
+            <div class="summary-label">Total Appointments</div>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-icon" style="background:#fef3c7;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+        </div>
+        <div>
+            <div class="summary-number" id="pendingCount">0</div>
+            <div class="summary-label">Pending</div>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-icon" style="background:#dcfce7;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="9 12 11 14 15 10" />
+            </svg>
+        </div>
+        <div>
+            <div class="summary-number" id="completedCount">0</div>
+            <div class="summary-label">Approved</div>
+        </div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-icon" style="background:#fee2e2;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="15" y1="9" x2="9" y2="15" />
+                <line x1="9" y1="9" x2="15" y2="15" />
+            </svg>
+        </div>
+        <div>
+            <div class="summary-number" id="cancelledCount">0</div>
+            <div class="summary-label">Cancelled</div>
+        </div>
+    </div>
+</div>
+
+<!-- SEARCH + FILTERS -->
+<div class="table-controls">
+    <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" id="searchInput" class="search-input"
+               placeholder="Search patient name..." onkeyup="applyFilters()" />
+    </div>
+    <select class="filter-select" id="statusFilter" onchange="applyFilters()">
+        <option value="all">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Cancelled">Cancelled</option>
+    </select>
+    <select class="filter-select" id="monthFilter" onchange="applyFilters()">
+        <option value="">All Months</option>
+        <option value="01">January</option>
+        <option value="02">February</option>
+        <option value="03">March</option>
+        <option value="04">April</option>
+        <option value="05">May</option>
+        <option value="06">June</option>
+        <option value="07">July</option>
+        <option value="08">August</option>
+        <option value="09">September</option>
+        <option value="10">October</option>
+        <option value="11">November</option>
+        <option value="12">December</option>
+    </select>
+    <select class="filter-select" id="yearFilter" onchange="applyFilters()">
+        <option value="">All Years</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+    </select>
+    <!-- TODAY FILTER BUTTON -->
+    <button class="btn-today" id="todayFilterBtn" onclick="toggleTodayFilter()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        Today
+    </button>
+    <button class="btn-clear" onclick="clearFilters()">Clear Filters</button>
+</div>
+
+<!-- APPOINTMENT TABLE -->
+<div class="table-wrap">
+    <table class="admin-table" id="apptTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Patient Name</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="apptTableBody"></tbody>
+    </table>
+</div>
+
+<!-- PAGINATION -->
+<div class="pagination-row">
+    <span class="pagination-info" id="apptPaginationInfo"></span>
+    <div class="pagination-btns" id="apptPaginationBtns"></div>
+</div>
+
+<!-- OVERLAY -->
+<div class="panel-overlay" id="addPanelOverlay" onclick="closeAddPanel()"></div>
+
+<!-- ADD APPOINTMENT SLIDE-IN PANEL -->
+<div class="slide-panel" id="addApptPanel">
+    <div class="slide-panel-header">
+        <div>
+            <div class="slide-panel-title">Add Appointment</div>
+            <div class="slide-panel-sub">Schedule a new appointment</div>
+        </div>
+        <button class="slide-close" onclick="closeAddPanel()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+        </button>
+    </div>
+    <div class="slide-panel-body">
+        <form id="addApptForm" novalidate>
+
+            <!-- STEP 1: PATIENT TYPE TOGGLE -->
+            <div class="panel-form-group">
+                <label class="panel-label">Patient Type <span class="req">*</span></label>
+                <div style="display:flex; gap:10px; margin-top:6px;">
+                    <button type="button" id="btnTypeExisting" onclick="switchPatientType('Existing')"
+                            style="flex:1; padding:10px 0; border-radius:8px; border:2px solid #e2e8f0;
+                                   background:white; font-weight:600; font-size:14px;
+                                   cursor:pointer; transition:all .2s; color:#374151;">
+                        Existing Patient
+                    </button>
+                    <button type="button" id="btnTypeNew" onclick="switchPatientType('New')"
+                            style="flex:1; padding:10px 0; border-radius:8px; border:2px solid #e2e8f0;
+                                   background:white; font-weight:600; font-size:14px;
+                                   cursor:pointer; transition:all .2s; color:#374151;">
+                        New Patient
+                    </button>
+                </div>
+                <input type="hidden" id="apptType" />
+                <span class="field-error" id="err-apptType"></span>
+            </div>
+
+            <!-- EXISTING PATIENT SECTION -->
+            <div id="existingFields" style="display:none;">
+                <div class="panel-form-group" style="position:relative;">
+                    <label class="panel-label">Search Patient <span class="req">*</span></label>
+                    <input type="text" class="panel-input" id="patientSearch"
+                           placeholder="Type patient name..." autocomplete="off"
+                           oninput="filterPatientList(this.value)" />
+                    <div id="patientDropdown"
+                         style="display:none; position:absolute; top:100%; left:0; right:0; z-index:1000;
+                                background:white; border:1.5px solid #e2e8f0; border-radius:8px;
+                                max-height:210px; overflow-y:auto;
+                                box-shadow:0 6px 24px rgba(30,58,110,.10);">
+                    </div>
+                    <span class="field-error" id="err-patientSearch"></span>
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Full Name (auto-filled)</label>
+                    <input type="text" class="panel-input" id="apptPatient" readonly
+                           style="background:#f1f5f9; cursor:not-allowed;" placeholder="—" />
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Email Address (auto-filled)</label>
+                    <input type="email" class="panel-input" id="apptEmail" readonly
+                           style="background:#f1f5f9; cursor:not-allowed;" placeholder="—" />
+                    <span class="field-error" id="err-apptEmail"></span>
+                </div>
+            </div>
+
+            <!-- NEW PATIENT SECTION -->
+            <div id="newFields" style="display:none;">
+                <div class="panel-form-group">
+                    <label class="panel-label">Full Name <span class="req">*</span></label>
+                    <input type="text" class="panel-input" id="newPatientName"
+                           placeholder="e.g. Juan Dela Cruz"
+                           oninput="this.value=this.value.replace(/[^a-zA-ZÀ-ÿ\s\-\']/g,'')"
+                           onkeypress="return /[a-zA-ZÀ-ÿ\s\-\']/.test(event.key)" />
+                    <span class="field-error" id="err-newPatientName"></span>
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Email Address <span class="req">*</span></label>
+                    <input type="email" class="panel-input" id="newPatientEmail"
+                           placeholder="e.g. juan@email.com" />
+                    <span class="field-error" id="err-newPatientEmail"></span>
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Phone Number <span class="req">*</span></label>
+                    <input type="tel" class="panel-input" id="newPatientPhone"
+                           placeholder="09XX XXX XXXX" maxlength="11"
+                           oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+                    <span class="field-error" id="err-newPatientPhone"></span>
+                </div>
+                <div style="display:flex; gap:12px;">
+                    <div class="panel-form-group" style="flex:1;">
+                        <label class="panel-label">Date of Birth <span class="req">*</span></label>
+                        <input type="date" class="panel-input" id="newPatientDob"
+                               onchange="calcAdminAge()" />
+                        <span class="field-error" id="err-newPatientDob"></span>
+                    </div>
+                    <div class="panel-form-group" style="flex:1;">
+                        <label class="panel-label">Age</label>
+                        <input type="number" class="panel-input" id="newPatientAge" readonly
+                               style="background:#f1f5f9; cursor:not-allowed;" />
+                    </div>
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Gender</label>
+                    <select class="panel-input" id="newPatientGender">
+                        <option value=""></option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Address <span class="req">*</span></label>
+                    <input type="text" class="panel-input" id="newPatientAddress"
+                           placeholder="e.g. 123 Rizal St, Malolos" />
+                    <span class="field-error" id="err-newPatientAddress"></span>
+                </div>
+                <div id="adminDupWarning"
+                     style="display:none; background:#fee2e2; color:#b91c1c; border-radius:8px;
+                            padding:10px 14px; font-size:13px; font-weight:700; margin-bottom:10px;">
+                    ⚠ This email or phone is already registered. Use "Existing Patient" instead.
+                </div>
+            </div>
+
+            <!-- SHARED: SERVICE -->
+            <div class="panel-form-group">
+                <label class="panel-label">Service / Procedure <span class="req">*</span></label>
+                <select class="panel-input" id="apptService">
+                    <option value="" disabled selected>-- Select a service --</option>
+                    <option value="Teeth Whitening">Teeth Whitening</option>
+                    <option value="Braces">Braces</option>
+                    <option value="Oral Prophylaxis (Cleaning)">Oral Prophylaxis (Cleaning)</option>
+                    <option value="Tooth Restorations">Tooth Restorations</option>
+                    <option value="Removable Dentures">Removable Dentures</option>
+                    <option value="Fixed Dentures (Crowns and Bridges)">Fixed Dentures (Crowns and Bridges)</option>
+                    <option value="Root Canal Treatment">Root Canal Treatment</option>
+                    <option value="Digital Periapical Xray">Digital Periapical Xray</option>
+                    <option value="Tooth Extraction (Bunot)">Tooth Extraction (Bunot)</option>
+                    <option value="Removable of Impacted Teeth">Removable of Impacted Teeth</option>
+                    <option value="General Check-Up">General Check-Up</option>
+                </select>
+                <span class="field-error" id="err-apptService"></span>
+            </div>
+
+            <!-- SHARED: DATE + TIME -->
+            <div class="panel-form-row">
+                <div class="panel-form-group">
+                    <label class="panel-label">Preferred Date <span class="req">*</span></label>
+                    <div class="date-input-wrap">
+                        <input type="date" class="panel-input date-clickable" id="apptDate"
+                               onchange="loadAdminTimeSlots()"
+                               onclick="this.showPicker ? this.showPicker() : null" />
+                        <svg class="date-icon" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                             stroke="#2d6be4" stroke-width="2"
+                             onclick="document.getElementById('apptDate').showPicker ? document.getElementById('apptDate').showPicker() : document.getElementById('apptDate').click()">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                        </svg>
+                    </div>
+                    <span class="field-error" id="err-apptDate"></span>
+                </div>
+                <div class="panel-form-group">
+                    <label class="panel-label">Preferred Time <span class="req">*</span></label>
+                    <select class="panel-input" id="apptTime">
+                        <option value="">-- Pick a date first --</option>
+                    </select>
+                    <span class="field-error" id="err-apptTime"></span>
+                </div>
+            </div>
+
+            <div class="panel-btn-row">
+                <button type="button" class="panel-btn-cancel" onclick="closeAddPanel()">Cancel</button>
+                <button type="button" class="panel-btn-save" onclick="saveAppointment()">Save Appointment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- VIEW APPOINTMENT MODAL -->
+<div class="modal-overlay" id="apptModal" style="display:none;">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-patient-info">
+                <div class="modal-avatar" id="apptModalAvatar">JC</div>
+                <div>
+                    <div class="modal-patient-name" id="apptModalName"></div>
+                    <span class="info-val" id="apptModalService" style="color:#b0c8e8; font-size:14px;"></span>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeApptModal()">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body-content">
+            <div class="modal-section">
+                <h4 class="modal-section-title">Appointment Details</h4>
+                <div class="info-grid">
+                    <div class="info-row"><span class="info-key">Date</span><span class="info-val" id="apptModalDate">-</span></div>
+                    <div class="info-row"><span class="info-key">Time</span><span class="info-val" id="apptModalTime">-</span></div>
+                    <div class="info-row"><span class="info-key">Service</span><span class="info-val" id="apptModalServiceDetail">-</span></div>
+                    <div class="info-row"><span class="info-key">Status</span><span class="info-val" id="apptModalStatus">-</span></div>
+                    <div class="info-row"><span class="info-key">Patient Type</span><span class="info-val" id="apptModalType">-</span></div>
+                    <div class="info-row"><span class="info-key">Email</span><span class="info-val" id="apptModalEmail">-</span></div>
+                </div>
+            </div>
+            <div class="modal-section">
+                <h4 class="modal-section-title">Actions</h4>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <button class="appt-action-btn completed-btn" id="btnMarkComplete" onclick="changeStatus('Approved')">
+                        Approve Appointment
+                    </button>
+                    <button class="appt-action-btn cancel-btn" id="btnCancel" onclick="confirmCancel()">
+                        Cancel Appointment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CANCEL CONFIRMATION MODAL -->
+<div class="modal-overlay" id="cancelModal" style="display:none;">
+    <div class="modal-box" style="max-width:440px;">
+        <div class="modal-body-content" style="text-align:center; padding:40px 32px;">
+            <div style="width:72px; height:72px; border-radius:50%; background:#fee2e2;
+                        display:flex; align-items:center; justify-content:center; margin:0 auto 20px;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+            </div>
+            <h3 style="font-size:22px; font-weight:800; color:#1a1a2e; margin-bottom:12px;">
+                Cancel Appointment?
+            </h3>
+            <p style="font-size:15px; color:#6b7280; margin-bottom:28px;">
+                Are you sure you want to cancel the appointment for
+                <strong id="cancelPatientName"></strong>?
+                This action cannot be undone.
+            </p>
+            <div style="display:flex; gap:12px;">
+                <button class="panel-btn-cancel" style="flex:1;" onclick="closeCancelModal()">No, Keep It</button>
+                <button class="panel-btn-save" style="flex:1; background:#e24b4a;" onclick="cancelAppointment()">Yes, Cancel It</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="bookingErrorModal" style="display:none;">
+    <div class="modal-box" style="max-width:440px;">
+        <div class="modal-body-content" style="text-align:center; padding:40px 32px;">
+            <div style="width:72px; height:72px; border-radius:50%; background:#fee2e2;
+                        display:flex; align-items:center; justify-content:center; margin:0 auto 20px;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                     stroke="#b91c1c" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+            </div>
+            <h3 style="font-size:22px; font-weight:800; color:#1a1a2e; margin-bottom:12px;">
+                Booking Failed
+            </h3>
+            <p id="bookingErrorMsg"
+               style="font-size:15px; color:#6b7280; margin-bottom:28px;"></p>
+            <button class="panel-btn-save" onclick="closeBookingError()">OK</button>
+        </div>
+    </div>
+</div>
+<!-- TOAST -->
+<div id="apptToast" class="toast-success" style="display:none;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="apptToastMsg">Done!</span>
+</div>
+
+
+
+<script src="~/js/AppointmentManagement.js"></script>

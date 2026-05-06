@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+
+
+<div id="map" style="height:400px;width:75%;"></div>
+
+<script> 
+    function initMap() {
+
+        var map = new google.maps.Map(document.getElementById("map"), {
+            zoom: 17,
+            center: { lat: 14.952049938165095, lng: 120.75881288115595 }
+        });
+
+        var service = new google.maps.places.PlacesService(map);
+
+        service.getDetails({
+            placeId: "ChIJe9IwLudXljMRrmIO4KecqNw"
+        }, function(place, status) {
+
+            if (status === google.maps.places.PlacesServiceStatus.OK) {
+
+                map.setCenter(place.geometry.location);
+
+                new google.maps.Marker({
+                    map: map,
+                    position: place.geometry.location
+                });
+            }
+        });
+    }
+</script>
+
+@* <script> *@
+@*     function initMap() { *@
+@*         var location = { lat: 14.6760, lng: 121.0437 }; // Example: Quezon City *@
+
+@*         var map = new google.maps.Map(document.getElementById("map"), { *@
+@*             zoom: 15, *@
+@*             center: location *@
+@*         }); *@
+
+@*         var marker = new google.maps.Marker({ *@
+@*             position: location, *@
+@*             map: map *@
+@*         }); *@
+@*     } *@
+@* </script> *@
+
+@* <script async defer 
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAM8SzlRJC-dpOgkiwJn3yM1eIkKGRs9Pc&callback=initMap">
+</script>*@
+
+<script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAM8SzlRJC-dpOgkiwJn3yM1eIkKGRs9Pc&libraries=places&callback=initMap">
+</script>

@@ -1,0 +1,527 @@
+﻿
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeoSched — Admin Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #0b1437;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left-panel {
+            width: 45%;
+            background: #0d1b4b;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            border-right: 1px solid #1a2f6e;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .left-panel::before {
+                content: '';
+                position: absolute;
+                width: 420px;
+                height: 420px;
+                border-radius: 50%;
+                border: 60px solid rgba(45,107,228,0.07);
+                bottom: -100px;
+                right: -100px;
+            }
+
+            .left-panel::after {
+                content: '';
+                position: absolute;
+                width: 240px;
+                height: 240px;
+                border-radius: 50%;
+                border: 40px solid rgba(45,107,228,0.05);
+                top: 60px;
+                right: 40px;
+            }
+
+        .brand {
+            z-index: 1;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand-tagline {
+            font-size: 15px;
+            color: #4a6fa5;
+            margin-top: 10px;
+            letter-spacing: 0.2px;
+        }
+
+        .left-content {
+            z-index: 1;
+        }
+
+            .left-content h2 {
+                font-size: 34px;
+                font-weight: 700;
+                color: #fff;
+                line-height: 1.3;
+                margin-bottom: 18px;
+            }
+
+                .left-content h2 span {
+                    color: #5a9bff;
+                }
+
+            .left-content p {
+                font-size: 16px;
+                color: #4a6fa5;
+                line-height: 1.7;
+            }
+
+        .left-features {
+            margin-top: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: #6b8ec9;
+        }
+
+        .feat-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #2d6be4;
+            flex-shrink: 0;
+        }
+
+        .left-footer {
+            font-size: 13px;
+            color: #2a3f6b;
+            z-index: 1;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 40px;
+        }
+
+        .env-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #1a3060;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4a6fa5;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 32px;
+        }
+
+        .env-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .login-sub {
+            font-size: 16px;
+            color: #4a6fa5;
+            margin-bottom: 36px;
+        }
+
+        /* ── FLOATING LABEL FIELDS ── */
+        .form-field {
+            position: relative;
+            margin-bottom: 22px;
+        }
+
+            .form-field input {
+                width: 100%;
+                padding: 19px 18px 19px 50px;
+                border: 1.5px solid #1a2f6e;
+                border-radius: 12px;
+                font-size: 16px;
+                font-family: inherit;
+                background: #0d1b4b;
+                outline: none;
+                transition: border-color 0.2s, background 0.2s;
+                color: #e2e8f0;
+            }
+
+                .form-field input:focus {
+                    border-color: #2d6be4;
+                    background: #0f2060;
+                }
+
+            .form-field label {
+                position: absolute;
+                left: 50px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 15px;
+                color: #4a6fa5;
+                pointer-events: none;
+                transition: all 0.18s ease;
+                font-family: inherit;
+                background: #0d1b4b;
+                padding: 0 4px;
+            }
+
+            /* Float up on focus OR when input has a value */
+            .form-field input:focus ~ label,
+            .form-field input:not(:placeholder-shown) ~ label {
+                top: 0;
+                transform: translateY(-50%);
+                font-size: 11px;
+                font-weight: 700;
+                color: #5a9bff;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                background: #0f2060;
+            }
+
+            .form-field input:not(:focus):not(:placeholder-shown) ~ label {
+                color: #4a6fa5;
+                background: #0d1b4b;
+            }
+
+        .field-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #2d4a7a;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #2d4a7a;
+            background: none;
+            border: none;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+
+            .pw-toggle:hover {
+                color: #5a9bff;
+            }
+
+        /* ── REMEMBER ROW ── */
+        .remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 26px;
+            margin-top: 4px;
+        }
+
+            .remember-row label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 14px;
+                color: #4a6fa5;
+                cursor: pointer;
+            }
+
+            .remember-row input[type="checkbox"] {
+                width: 16px;
+                height: 16px;
+                accent-color: #2d6be4;
+                cursor: pointer;
+            }
+
+        .forgot {
+            font-size: 14px;
+            color: #3d6bc4;
+            text-decoration: none;
+        }
+
+            .forgot:hover {
+                color: #5a9bff;
+            }
+
+        /* ── BUTTON ── */
+        .btn-login {
+            width: 100%;
+            background: #2d6be4;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 17px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .btn-login:hover {
+                background: #1e56c8;
+            }
+
+            .btn-login:active {
+                transform: scale(0.98);
+            }
+
+        /* ── DIVIDER ── */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 26px 0 0;
+        }
+
+            .divider hr {
+                flex: 1;
+                border: none;
+                border-top: 1px solid #1a2f6e;
+            }
+
+            .divider span {
+                font-size: 13px;
+                color: #2a3f6b;
+                white-space: nowrap;
+            }
+
+        /* ── ERROR BOX ── */
+        .error-box {
+            background: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            color: #f87171;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── FOOTER ── */
+        .right-footer {
+            margin-top: 40px;
+            font-size: 13px;
+            color: #2a3f6b;
+            text-align: center;
+        }
+
+        /* ── RESPONSIVE ── */
+        @@media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .left-panel {
+                width: 100%;
+                padding: 32px 24px;
+                min-height: auto;
+            }
+
+            .left-content h2 {
+                font-size: 26px;
+            }
+
+            .left-features {
+                display: none;
+            }
+
+            .right-panel {
+                padding: 32px 24px;
+            }
+
+            .login-title {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+        <div class="brand">
+            <div class="brand-logo">
+                <img src="~/images/logo/neosched_no_bg.png"
+                     alt="NeoSched"
+                     style="height: 48px; width: auto; object-fit: contain;" />
+            </div>
+            <div class="brand-tagline">Appointment Management System</div>
+        </div>
+
+        <div class="left-content">
+            <h2>Manage your<br /><span>appointments</span> with ease.</h2>
+            <p>The NeoSched admin portal gives you full control over appointments, users, and system settings.</p>
+            <div class="left-features">
+                <div class="feat"><div class="feat-dot"></div>Real-time appointment management</div>
+                <div class="feat"><div class="feat-dot"></div>User &amp; role administration</div>
+                <div class="feat"><div class="feat-dot"></div>Audit logs &amp; activity tracking</div>
+                <div class="feat"><div class="feat-dot"></div>Reports &amp; analytics dashboard</div>
+            </div>
+        </div>
+
+        <div class="left-footer">NeoSched &copy; 2025 &nbsp;&middot;&nbsp; v1.0.0</div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+        <div class="env-tag">
+            <div class="env-dot"></div>
+            Production Environment
+        </div>
+
+        <div class="login-box">
+            <div class="login-title">Welcome back</div>
+            <div class="login-sub">Sign in to your admin account to continue.</div>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-box">
+                    &#9888; @ViewBag.Error
+                </div>
+            }
+
+            <form method="post" asp-action="Login" asp-controller="Admin">
+                @Html.AntiForgeryToken()
+
+                <div class="form-field">
+                    <span class="field-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </span>
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           placeholder=" "
+                           autocomplete="username"
+                           required />
+                    <label for="username">Username</label>
+                </div>
+
+                <div class="form-field">
+                    <span class="field-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                    </span>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder=" "
+                           autocomplete="current-password"
+                           required />
+                    <label for="password">Password</label>
+                    <button type="button" class="pw-toggle" onclick="togglePassword()" aria-label="Toggle password visibility">
+                        <svg id="eye-icon" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Sign In
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                </button>
+
+                <div class="divider">
+                    <hr /><span>Authorized personnel only</span><hr />
+                </div>
+            </form>
+        </div>
+
+        <div class="right-footer">
+            NeoSched Admin &nbsp;&middot;&nbsp; v1.0.0 &nbsp;&middot;&nbsp; &copy; 2025
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            var input = document.getElementById('password');
+            var icon = document.getElementById('eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>`;
+            } else {
+                input.type = 'password';
+                icon.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>`;
+            }
+        }
+    </script>
+</body>
+</html>

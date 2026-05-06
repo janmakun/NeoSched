@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NeoSched</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Nokora&family=Hedvig+Letters+Serif&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Header.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/NeoSched.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+
+<body>
+
+    <!-- ===== SINGLE NAV BAR ===== -->
+    <header>
+        <div class="navigationHandler">
+
+            <!-- Logo -->
+            <a class="navbar-brand" asp-area="" asp-controller="Landing" asp-action="Index">
+                <img src="~/images/logo/neosched_no_bg.png" alt="NeoSched Logo" />
+            </a>
+
+            <!-- Nav Links -->
+            <div class="nav-links">
+                <div class="nav-indicator"></div>
+                <a asp-controller="Landing" asp-action="Index"
+                   class="@(ViewContext.RouteData.Values["action"].ToString() == "Index" ? "active" : "")">
+                    <h2>Home</h2>
+                </a>
+                <a asp-controller="Landing" asp-action="AboutUs"
+                   class="@(ViewContext.RouteData.Values["action"].ToString() == "AboutUs" ? "active" : "")">
+                    <h2>About Us</h2>
+                </a>
+                <a asp-controller="Landing" asp-action="Services"
+                   class="@(ViewContext.RouteData.Values["action"].ToString() == "Services" ? "active" : "")">
+                    <h2>Services</h2>
+                </a>
+            </div>
+
+            <!-- Contact Bubbles (pushed to far right) -->
+            <div class="nav-contact">
+                <div class="nav-bubble">
+                    <img src="~/images/logo/clock.png" alt="Clock" />
+                    <div>
+                        <span class="bubble-main">Hours of Operation</span>
+                        <span class="bubble-sub">Mon – Sun &nbsp;9:00 AM – 4:00 PM</span>
+                    </div>
+                </div>
+                <div class="nav-bubble">
+                    <img src="~/images/logo/telephone.png" alt="Phone" />
+                    <div>
+                        <span class="bubble-main">0976 000 7333</span>
+                        <span class="bubble-sub">neodentaldmd@gmail.com</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ===== PAGE CONTENT ===== -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+
+
+
+</body>
+</html> 

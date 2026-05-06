@@ -1,0 +1,208 @@
+﻿header {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* ── SINGLE NAV BAR ── */
+.navigationHandler {
+    background-color: #1a3a6b !important;
+    opacity: 1 !important;
+    display: flex;
+    align-items: center;
+    padding: 0 30px !important;
+    margin-bottom: 0;
+    height: 90px;
+    gap: 6px !important;
+    border-bottom: 3px solid #38bdf8 !important;
+    border-top: none !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2) !important;
+}
+
+/* Logo */
+.navbar-brand {
+    background: transparent !important;
+    padding: 0;
+    margin-right: 20px;
+    flex-shrink: 0;
+}
+
+.navigationHandler .navbar-brand img {
+    height: 65px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Nav links */
+.navigationHandler a:not(.navbar-brand) {
+    position: relative;
+    text-decoration: none;
+    padding: 0 22px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    transition: background 0.18s;
+    flex-shrink: 0;
+}
+
+.navigationHandler h2 {
+    color: #c8ddf0 !important;
+    font-family: 'Hedvig Letters Serif', serif;
+    font-size: 22px !important;
+    font-weight: normal;
+    margin: 0;
+}
+
+.navigationHandler a:not(.navbar-brand):hover {
+    background: rgba(56, 189, 248, 0.12);
+    text-decoration: none;
+}
+
+    .navigationHandler a:not(.navbar-brand):hover h2 {
+        color: #ffffff !important;
+    }
+
+.navigationHandler a.active {
+    background-color: transparent;
+    border-radius: 8px;
+}
+
+    .navigationHandler a.active h2 {
+        color: #38bdf8 !important;
+    }
+
+    .navigationHandler a.active::after {
+        display: none;
+    }
+
+/* ── CONTACT BUBBLES ── */
+.nav-contact {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.nav-bubble {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 14px 24px;
+}
+
+
+    .nav-bubble img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        filter: brightness(0) invert(1) opacity(0.75);
+        flex-shrink: 0;
+    }
+
+    .nav-bubble div {
+        display: flex;
+        flex-direction: column;
+    }
+
+.bubble-main {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+}
+
+.bubble-sub {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #7ab3d4;
+    line-height: 1.3;
+}
+
+/* ── Taller navbar ── */
+.navigationHandler {
+    background-color: #1c3f6e !important;
+    height: 110px !important;
+    padding: 0 40px !important;
+    border-bottom: 3px solid #38bdf8 !important;
+}
+
+/* ── Logo — match background so box disappears ── */
+.navbar-brand {
+    background: transparent !important;
+    padding: 0;
+    margin-right: 20px;
+}
+
+.navigationHandler .navbar-brand img {
+    height: 85px;
+    width: auto;
+    object-fit: contain;
+    background: transparent;
+    mix-blend-mode: lighten;
+}
+
+/* ── Bigger nav text ── */
+.navigationHandler h2 {
+    font-size: 26px !important;
+}
+
+/* ── Nav links height matches new bar ── */
+.navigationHandler a:not(.navbar-brand) {
+    height: 70px;
+}
+
+/* ── Bigger bubbles ── */
+.nav-bubble {
+    padding: 16px 26px;
+    border-radius: 14px;
+}
+
+    .nav-bubble img {
+        width: 34px;
+        height: 34px;
+    }
+
+.bubble-main {
+    font-size: 20px;
+}
+
+.bubble-sub {
+    font-size: 15px;
+}
+
+/* ── NAV INDICATOR (sliding box) ── */
+.nav-links {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 70px;
+}
+
+.nav-indicator {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 70px;
+    background-color: #0f2a52;
+    border-radius: 8px;
+    border-bottom: 3px solid #38bdf8;
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1), width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.nav-links a {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+}

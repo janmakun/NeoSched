@@ -1,0 +1,257 @@
+﻿@{
+    ViewData["Title"] = "Personal Details";
+    ViewData["ActivePage"] = "Home";
+    var patientType = ViewBag.PatientType as string;
+    var isExisting = patientType == "existing";
+    <link rel="stylesheet" href="~/css/Appointment.css" asp-append-version="true" />
+}
+
+<div class="appointment-page">
+
+    <h1 class="page-title">Make An Appointment</h1>
+
+    <div class="stepper">
+        <div class="step done">
+            <div class="step-circle">&#10003;</div>
+            <div class="step-label">Welcome</div>
+        </div>
+        <div class="step-line done"></div>
+        <div class="step active">
+            <div class="step-circle">P</div>
+            <div class="step-label">Personal Details</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-circle">A</div>
+            <div class="step-label">Appointment Details</div>
+        </div>
+    </div>
+
+    <p class="required-note"><em>"*" indicates required fields</em></p>
+
+    <div class="panel">
+        <div class="panel-inner white">
+
+            @if (isExisting)
+            {
+                <div class="patient-type-badge existing">Existing Patient</div>
+            }
+            else
+            {
+                <div class="patient-type-badge new">New Patient</div>
+            }
+
+            @if (ViewBag.Error != null)
+            {
+                <div id="errorTrigger" data-message="@ViewBag.Error" style="display:none;"></div>
+            }
+
+            <form asp-action="AppointmentDetails" asp-controller="Appointment" method="get">
+
+                <input type="hidden" name="patientType" value="@patientType" />
+
+                @if (isExisting)
+                {
+                    <div class="form-section">
+                        <h3 class="form-section-title">Information</h3>
+                        <hr class="form-section-divider" />
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">First Name <span class="required-star">*</span></label>
+                                <input type="text" class="form-input" name="firstName" required
+                                       oninput="this.value=this.value.replace(/[^a-zA-ZÀ-ÿ\s\-\']/g,'')"
+                                       onkeypress="return /[a-zA-ZÀ-ÿ\s\-\']/.test(event.key)" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name <span class="required-star">*</span></label>
+                                <input type="text" class="form-input" name="lastName" required
+                                       oninput="this.value=this.value.replace(/[^a-zA-ZÀ-ÿ\s\-\']/g,'')"
+                                       onkeypress="return /[a-zA-ZÀ-ÿ\s\-\']/.test(event.key)" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">E-mail Address <span class="required-star">*</span></label>
+                            <div class="email-send-row">
+                                <input type="email" class="form-input" name="email"
+                                       id="emailInput" required
+                                       placeholder="Enter your registered email" />
+                                <button type="button" class="btn-send-code" onclick="sendCode()">
+                                    Send Code
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Verification Code <span class="required-star">*</span></label>
+                            <input type="text" class="form-input" name="code"
+                                   maxlength="6" id="codeInput" required disabled
+                                   placeholder="──────"
+                                   style="width:180px; background:#f1f5f9; cursor:not-allowed;
+                                          text-align:center; letter-spacing:6px;
+                                          font-weight:800; font-size:20px;" />
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-section">
+                        <h3 class="form-section-title">Basic Information</h3>
+                        <hr class="form-section-divider" />
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">First Name <span class="required-star">*</span></label>
+                                <input type="text" class="form-input" name="firstName" required
+                                       oninput="this.value=this.value.replace(/[^a-zA-ZÀ-ÿ\s\-\']/g,'')"
+                                       onkeypress="return /[a-zA-ZÀ-ÿ\s\-\']/.test(event.key)" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name <span class="required-star">*</span></label>
+                                <input type="text" class="form-input" name="lastName" required
+                                       oninput="this.value=this.value.replace(/[^a-zA-ZÀ-ÿ\s\-\']/g,'')"
+                                       onkeypress="return /[a-zA-ZÀ-ÿ\s\-\']/.test(event.key)" />
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Birth Date <span class="required-star">*</span></label>
+                                <input type="date" class="form-input" name="dob" id="dobInput"
+                                       max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                       onchange="calculateAge(this.value)" required />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Gender</label>
+                                <select class="form-input" name="gender">
+                                    <option value=""></option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                    <option value="Prefer not to say">Prefer not to say</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row half">
+                            <div class="form-group">
+                                <label class="form-label">Age <span class="required-star">*</span></label>
+                                <input type="number" class="form-input" name="age" id="ageInput"
+                                       min="1" max="120" readonly required
+                                       style="background:#f1f5f9; cursor:not-allowed;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Contact Information</h3>
+                        <hr class="form-section-divider" />
+
+
+                        <div class="form-row half">
+                            <div class="form-group">
+                                <label class="form-label">Address <span class="required-star">*</span></label>
+                                <input type="text" class="form-input" name="address" required />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3 class="form-section-title">Contact Verification</h3>
+                        <hr class="form-section-divider" />
+                        <div class="form-row half">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number <span class="required-star">*</span></label>
+                                <input type="tel" class="form-input" name="phone"
+                                       id="phoneInput" maxlength="11"
+                                       placeholder="09XX XXX XXXX" required
+                                       oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">E-mail Address <span class="required-star">*</span></label>
+                            <div class="email-send-row">
+                                <input type="email" class="form-input"
+                                       name="email" id="newEmailInput"
+                                       required placeholder="Enter your email address" />
+                                <button type="button" class="btn-send-code"
+                                        id="newSendBtn" onclick="sendNewPatientOtp()">
+                                    Send Code
+                                </button>
+                            </div>
+                            <span id="emailDuplicateMsg"
+                                  style="color:#e24b4a; font-size:13px; margin-top:6px;
+                                         display:none; font-weight:700;">
+                                ⚠ This email or phone is already registered.
+                                Please use &ldquo;Existing Patient&rdquo; instead.
+                            </span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Verification Code <span class="required-star">*</span></label>
+                            <input type="text" class="form-input"
+                                   id="newOtpInput" maxlength="6"
+                                   placeholder="──────" disabled
+                                   style="width:180px; background:#f1f5f9; cursor:not-allowed;
+                                          text-align:center; letter-spacing:6px;
+                                          font-weight:800; font-size:20px;" />
+                            <small style="color:#6b7280; font-size:12px; margin-top:4px; display:block;">
+                                Enter the 6-digit code sent to your email.
+                            </small>
+                        </div>
+                    </div>
+                }
+
+                <div class="btn-row-split">
+                    <a asp-controller="Appointment" asp-action="Index" class="btn-back">&#8592; Back</a>
+                    <button type="submit" class="btn-continue">Continue</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════
+     CUSTOM ALERT MODAL — no Bootstrap
+     ═══════════════════════════════════ -->
+<div class="custom-modal-overlay" id="alertModal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-icon warning">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                 stroke="#d97706" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+        </div>
+        <div class="custom-modal-title">Notice</div>
+        <p class="custom-modal-message" id="alertModalMessage"></p>
+        <button type="button" class="btn-continue" onclick="closeAlertModal()">OK</button>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SERVER ERROR MODAL — no Bootstrap
+     ═══════════════════════════════════ -->
+<div class="custom-modal-overlay" id="serverErrorModal">
+    <div class="custom-modal-box">
+        <div class="custom-modal-icon error">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+                 stroke="#dc2626" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+        </div>
+        <div class="custom-modal-title">Something Went Wrong</div>
+        <p class="custom-modal-message" id="serverErrorMessage"></p>
+        <button type="button" class="btn-continue" onclick="closeServerErrorModal()">OK</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/appointment.js"></script>
+}
