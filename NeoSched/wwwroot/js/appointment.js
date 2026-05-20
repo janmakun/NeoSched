@@ -4,6 +4,7 @@
 
 var selectedType = null;
 var newOtpVerified = false;
+var newOtpPending = false; // guard against double-fire at 6 digits
 
 // ════════════════════════════════════════════
 //  CUSTOM MODAL HELPERS — no Bootstrap needed
@@ -66,7 +67,6 @@ function startResendCountdown(btn) {
         if (countdown <= 0) {
             clearInterval(timer);
             resetSendBtn(btn);
-            // OTP input stays OPEN — user still has the full 5-min window
         }
     }, 1000);
 }
@@ -194,13 +194,16 @@ function sendNewPatientOtp() {
     btn.textContent = 'Sending...';
     btn.disabled = true;
 
-    // Reset OTP state
+    // Reset OTP state fully
     newOtpVerified = false;
+    newOtpPending = false;
     if (otpInput) {
         otpInput.style.borderColor = '';
         otpInput.style.background = 'white';
         otpInput.style.color = '';
         otpInput.value = '';
+        // Keep disabled until send succeeds
+        otpInput.disabled = true;
     }
 
     fetch('/Otp/SendOtp', {
@@ -219,6 +222,7 @@ function sendNewPatientOtp() {
                     otpInput.disabled = false;
                     otpInput.style.background = 'white';
                     otpInput.style.cursor = 'text';
+                    otpInput.style.borderColor = '';
                     otpInput.placeholder = 'Enter code';
                     otpInput.focus();
                 }
@@ -242,6 +246,7 @@ function sendNewPatientOtp() {
 }
 
 // ── NEW PATIENT — AUTO-VERIFY WHEN 6 DIGITS TYPED ─
+// Called from the input event listener (not inline onclick)
 function verifyNewPatientOtp() {
     var emailInput = document.getElementById('newEmailInput');
     var otpInput = document.getElementById('newOtpInput');
@@ -249,7 +254,10 @@ function verifyNewPatientOtp() {
 
     var email = emailInput.value.trim();
     var code = otpInput.value.trim();
-    if (code.length !== 6) return;
+
+    // Guard: only fire once per 6-digit entry
+    if (newOtpPending) return;
+    newOtpPending = true;
 
     fetch('/Otp/VerifyOtp', {
         method: 'POST',
@@ -260,6 +268,7 @@ function verifyNewPatientOtp() {
             return res.json().then(function (data) { return { ok: res.ok, data: data }; });
         })
         .then(function (result) {
+            newOtpPending = false;
             if (result.ok && result.data.success) {
                 newOtpVerified = true;
                 otpInput.style.borderColor = '#2ecc71';
@@ -274,9 +283,16 @@ function verifyNewPatientOtp() {
                     ? result.data.message
                     : 'Incorrect code. Please try again.';
                 showAlert(msg);
+                // Allow user to fix the code — clear value so they can retype
+                // (they must retype all 6 digits to re-trigger verification)
+                otpInput.value = '';
+                otpInput.style.borderColor = '#e24b4a';
+                otpInput.style.background = '#fff5f5';
+                otpInput.style.color = '';
             }
         })
         .catch(function () {
+            newOtpPending = false;
             showAlert('Verification failed. Please try again.');
         });
 }
@@ -359,13 +375,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Auto-verify on 6 digits
         newOtpInput.addEventListener('input', function () {
+            // Strip non-digits
             this.value = this.value.replace(/[^0-9]/g, '');
+
+            // Reset verified state and styling whenever user edits the field
+            newOtpVerified = false;
+            newOtpPending = false;
+
             if (this.value.length < 6) {
-                newOtpVerified = false;
+                // Not enough digits yet — clear error styling, wait for more input
                 this.style.borderColor = '';
                 this.style.background = 'white';
                 this.style.color = '';
+                return;
             }
+
             if (this.value.length === 6) {
                 verifyNewPatientOtp();
             }

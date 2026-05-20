@@ -8,6 +8,10 @@ main {
     max-width: 100% !important;
 }
 
+body {
+    background-color: #c8d8e8;
+}
+
 /* ================================================
    HERO SECTION
    ================================================ */
@@ -20,6 +24,7 @@ main {
     justify-content: center;
     overflow: hidden;
     background-color: #1a2a4a;
+    border-radius: 0 0 50% 50% / 0 0 280px 280px;
 }
 
     .container1::before {
@@ -59,28 +64,63 @@ main {
     }
 
 .book-btn {
-    display: inline-block;
-    border-radius: 25px;
-    padding: 14px 36px;
+    background: #284676;
+    color: white;
     font-family: 'Hanuman', serif;
+    padding: 0.35em;
+    padding-left: 1.2em;
     font-size: 18px;
-    font-weight: bold;
-    background: white;
-    color: #284676;
-    text-decoration: none;
-    border: 2px solid white;
+    font-weight: 700;
+    border-radius: 0.9em;
+    border: none;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: inset 0 0 1.6em -0.6em #0d1a30;
+    overflow: hidden;
+    position: relative;
+    height: 2.8em;
+    padding-right: 3.3em;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    text-decoration: none;
+    transition: letter-spacing 0.3s ease;
 }
 
+    .book-btn .icon {
+        background: white;
+        margin-left: 1em;
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.2em;
+        width: 2.2em;
+        border-radius: 0.7em;
+        right: 0.3em;
+        transition: width 0.3s ease;
+    }
+
+        .book-btn .icon svg {
+            width: 1.1em;
+            transition: transform 0.3s ease;
+            color: #284676;
+        }
+
+    .book-btn:hover .icon {
+        width: calc(100% - 0.6em);
+    }
+
+        .book-btn:hover .icon svg {
+            transform: translateX(0.1em);
+        }
+
     .book-btn:hover {
-        background: #284676;
         color: white;
         text-decoration: none;
     }
 
 /* ================================================
-   MAP + LOCATION SECTION — MUCH BIGGER
+   MAP + LOCATION SECTION
    ================================================ */
 .container2 {
     width: 100%;
@@ -91,22 +131,14 @@ main {
     align-items: center;
     padding: 80px 80px;
     gap: 0;
-    background-color: #c8d8e8;
+    background-color: rgba(255,255,255,0.25);
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 40px;
 }
 
     .container2::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: url("/css/clinicPic.jpg");
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        opacity: 0.3;
-        z-index: 0;
+        display: none;
     }
 
 .map,
@@ -115,7 +147,6 @@ main {
     z-index: 1;
 }
 
-/* Map — much bigger */
 .map {
     width: 50%;
     height: 700px;
@@ -130,19 +161,17 @@ main {
     padding-left: 100px;
 }
 
-    /* Location title — much bigger */
     .container2-item h1 {
-        font-family: 'Hedvig Letters Serif', serif;
-        font-size: 130px;
-        font-weight: bold;
+        font-family: 'Cinzel', serif;
+        font-size: 100px;
+        font-weight: 700;
         color: #284676;
-        text-shadow: 4px 4px 12px rgba(0,0,0,0.4);
-        -webkit-text-stroke: 2px #000;
+        text-shadow: 4px 4px 12px rgba(0,0,0,0.2);
+        -webkit-text-stroke: 1px rgba(40,70,118,0.4);
         margin-bottom: 30px;
         line-height: 1;
     }
 
-    /* Location address — bigger */
     .container2-item h3 {
         font-family: 'Inria Sans', sans-serif;
         font-weight: bold;
@@ -153,22 +182,24 @@ main {
     }
 
 /* ================================================
-   WELCOME SECTION — MUCH BIGGER
+   WELCOME SECTION
    ================================================ */
 .container3 {
     width: 100%;
-    background-color: #f0f4f8;
+    background-color: rgba(255,255,255,0.25);
     display: flex;
     align-items: center;
     gap: 80px;
     padding: 100px 80px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 40px;
 }
 
 .container3-text {
     flex: 1;
 }
 
-/* Welcome title — much bigger */
 .welcome-title {
     font-family: 'Hedvig Letters Serif', serif;
     font-size: 64px;
@@ -178,7 +209,6 @@ main {
     line-height: 1.2;
 }
 
-/* Welcome subtitle — bigger */
 .welcome-sub {
     font-family: 'Inria Sans', sans-serif;
     font-size: 26px;
@@ -188,7 +218,6 @@ main {
     line-height: 1.7;
 }
 
-/* Welcome body — bigger */
 .welcome-body {
     font-family: 'Inria Sans', sans-serif;
     font-size: 20px;
@@ -203,7 +232,6 @@ main {
     justify-content: center;
 }
 
-/* Team image — much bigger */
 .team-img {
     width: 100%;
     max-width: 600px;
@@ -212,6 +240,32 @@ main {
     box-shadow: 10px 10px 28px rgba(0,0,0,0.25);
     object-fit: cover;
     object-position: top;
+}
+
+/* ================================================
+   SCROLL ANIMATIONS
+   ================================================ */
+.fade-up {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+    .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+.fade-up-delay-1 {
+    transition-delay: 0.1s;
+}
+
+.fade-up-delay-2 {
+    transition-delay: 0.25s;
+}
+
+.fade-up-delay-3 {
+    transition-delay: 0.4s;
 }
 
 /* ================================================
@@ -247,7 +301,7 @@ main {
     }
 
         .container2-item h1 {
-            font-size: 70px;
+            font-size: 60px;
         }
 
         .container2-item h3 {

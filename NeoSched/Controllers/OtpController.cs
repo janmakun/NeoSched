@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NeoSched.Interface;
+using System.Globalization;
 
 namespace NeoSched.Controllers
 {
@@ -20,7 +21,7 @@ namespace NeoSched.Controllers
             if (string.IsNullOrWhiteSpace(request?.Email))
                 return BadRequest(new { success = false, message = "Email is required." });
 
-            // ✅ Check if email OR phone already exists in the database
+            // Check if email OR phone already exists (new-patient flow only — phone is supplied)
             if (!string.IsNullOrWhiteSpace(request.Phone) &&
                 _db.ExistsByEmailOrPhone(request.Email, request.Phone))
             {
@@ -34,10 +35,12 @@ namespace NeoSched.Controllers
 
             var otp = new Random().Next(100000, 999999).ToString();
 
+            // Store OTP in session
             HttpContext.Session.SetString("Otp_Code", otp);
             HttpContext.Session.SetString("Otp_Email", request.Email);
+            // Store expiry as UTC ticks — avoids any locale/format ambiguity
             HttpContext.Session.SetString("Otp_Expiry",
-                DateTime.UtcNow.AddMinutes(5).ToString("o"));
+                DateTime.UtcNow.AddMinutes(5).Ticks.ToString());
 
             try
             {
@@ -71,20 +74,36 @@ namespace NeoSched.Controllers
             if (!storedEmail.Equals(request.Email, StringComparison.OrdinalIgnoreCase))
                 return BadRequest(new { success = false, message = "Email mismatch." });
 
-            if (DateTime.UtcNow > DateTime.Parse(expiryStr))
+            // Parse expiry from ticks — locale-independent and unambiguous
+            if (!long.TryParse(expiryStr, out long expiryTicks))
+                return BadRequest(new { success = false, message = "Invalid session. Please request a new code." });
+
+            var expiryTime = new DateTime(expiryTicks, DateTimeKind.Utc);
+            if (DateTime.UtcNow > expiryTime)
+            {
+                // Clear the expired OTP so the user must request a fresh one
+                HttpContext.Session.Remove("Otp_Code");
+                HttpContext.Session.Remove("Otp_Email");
+                HttpContext.Session.Remove("Otp_Expiry");
                 return BadRequest(new
                 {
                     success = false,
                     message = "OTP has expired. Please request a new code."
                 });
+            }
 
             if (storedOtp != request.Code)
+            {
+                // ⚠ Do NOT remove the session here — let the user try again
+                // with a corrected code until the OTP expires naturally.
                 return BadRequest(new
                 {
                     success = false,
                     message = "Incorrect code. Please try again."
                 });
+            }
 
+            // ✅ Correct code — clear session so it cannot be reused
             HttpContext.Session.Remove("Otp_Code");
             HttpContext.Session.Remove("Otp_Email");
             HttpContext.Session.Remove("Otp_Expiry");
@@ -92,7 +111,7 @@ namespace NeoSched.Controllers
             return Ok(new { success = true });
         }
 
-        // ── Also add real-time check endpoint ──────────
+        // ── Real-time duplicate check ──────────────────────────────────
         [HttpPost]
         public IActionResult CheckDuplicate([FromBody] CheckDuplicateRequest request)
         {

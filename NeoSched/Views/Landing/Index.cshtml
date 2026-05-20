@@ -5,52 +5,71 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/Landing.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
 }
 
 <!-- ===== HERO SECTION ===== -->
+<!-- HERO -->
 <div class="container1">
-    <div class="container1-item">
+    <div class="container1-item fade-up">
         <h1>Elevating Smiles with Expert Care</h1>
-
-        <a asp-controller="Appointment" asp-action="Index" class="book-btn">
+        <a asp-controller="Appointment" asp-action="Index" class="book-btn fade-up fade-up-delay-1">
             Book An Appointment
+            <div class="icon">
+                <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0h24v24H0z" fill="none"></path>
+                    <path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path>
+                </svg>
+            </div>
         </a>
     </div>
 </div>
 
-<!-- ===== MAP + LOCATION SECTION ===== -->
-<div class="container2">
-    <div id="map" class="map"></div>
-    <div class="container2-item">
-        <h1>Location</h1>
-        <h3>
-            2/F Primemed Bldg., MacArthur Hwy.,<br />
-            San Vicente, Apalit Pampanga<br />
-            (Above PNB Apalit, beside Thai Odyssey)
-        </h3>
+<!-- MAP + LOCATION -->
+<div style="padding: 40px 40px 0 40px;">
+    <div class="container2">
+        <div id="map" class="map fade-up"></div>
+        <div class="container2-item">
+            <h1 class="fade-up fade-up-delay-1">Location</h1>
+            <h3 class="fade-up fade-up-delay-2">
+                2/F Primemed Bldg., MacArthur Hwy.,<br />
+                San Vicente, Apalit Pampanga<br />
+                (Above PNB Apalit, beside Thai Odyssey)
+            </h3>
+        </div>
     </div>
 </div>
 
-<!-- ===== WELCOME SECTION ===== -->
-<div class="container3">
-    <div class="container3-text">
-        <h2 class="welcome-title">Welcome to<br />NEODENTAL CLINIC!</h2>
-        <p class="welcome-sub">Together, we'll build a healthier, brighter smile you can feel confident about.</p>
-        <p class="welcome-body">
-            We're passionate about helping you achieve a healthy, confident smile in a space
-            where you feel comfortable and cared for. Our friendly team combines experience
-            with modern dental technology to provide gentle, high-quality treatment tailored
-            to your needs. From routine checkups to advanced procedures, we're here to
-            support your smile every step of the way.
-        </p>
-    </div>
-    <div class="container3-image">
-        <img src="~/images/resources/doctor.jpg" alt="Dental Team" class="team-img" />
+<!-- WELCOME -->
+<div style="padding: 20px 40px 40px 40px;">
+    <div class="container3">
+        <div class="container3-text">
+            <h2 class="welcome-title fade-up">Welcome to<br />NEODENTAL CLINIC!</h2>
+            <p class="welcome-sub fade-up fade-up-delay-1">Together, we'll build a healthier, brighter smile you can feel confident about.</p>
+            <p class="welcome-body fade-up fade-up-delay-2">
+                We're passionate about helping you achieve a healthy, confident smile in a space
+                where you feel comfortable and cared for. Our friendly team combines experience
+                with modern dental technology to provide gentle, high-quality treatment tailored
+                to your needs. From routine checkups to advanced procedures, we're here to
+                support your smile every step of the way.
+            </p>
+        </div>
+        <div class="container3-image fade-up fade-up-delay-3">
+            <img src="~/images/resources/doctor.jpg" alt="Dental Team" class="team-img" />
+        </div>
     </div>
 </div>
-
 @section Scripts {
     <script>
+                const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
         function initMap() {
             // var location = { lat: 14.951937284986057, lng: 120.75883074049257 };
             var location = { lat: 14.951928005006755, lng: 120.7588705846982 };
@@ -62,6 +81,7 @@
                 position: location,
                 map: map
             });
+
         }
     </script>
     <script async defer

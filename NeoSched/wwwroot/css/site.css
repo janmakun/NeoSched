@@ -38,7 +38,7 @@ html {
 
 body {
     font-family: 'Nunito', sans-serif;
-    background-color: var(--page-bg);
+    background-color: #c8d8e8;
     color: var(--text-dark);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased; /* Chrome/Safari smooth fonts */
@@ -400,7 +400,7 @@ body {
     }
 
 .btn-book {
-    background: #16a34a;
+    background: #2E4E79;
     color: white;
     border: none;
     border-radius: 14px;

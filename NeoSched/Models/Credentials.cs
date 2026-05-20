@@ -30,7 +30,6 @@ namespace NeoSched.Models
         [BsonElement("address")]
         public string address { get; set; }
 
-        /// <summary>UTC timestamp set once when the record is first created.</summary>
         [BsonElement("registeredAt")]
         [BsonDateTimeOptions(Kind = DateTimeKind.Utc)]
         public DateTime? RegisteredAt { get; set; }
